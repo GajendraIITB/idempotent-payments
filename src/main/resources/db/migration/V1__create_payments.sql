@@ -4,8 +4,7 @@ CREATE TABLE payments (
       stripe_payment_intent_id  VARCHAR(255) UNIQUE,
       amount                    BIGINT       NOT NULL CHECK (amount > 0),
       currency                  CHAR(3)      NOT NULL,
-      status                    VARCHAR(32)  NOT NULL
-          CHECK (status IN ('CREATED', 'PROCESSING', 'REQUIRES_ACTION',
+      status                    VARCHAR(32)  NOT NULL CHECK (status IN ('CREATED', 'PROCESSING', 'REQUIRES_ACTION',
                             'SUCCEEDED', 'FAILED', 'CANCELED')),
       customer_ref              VARCHAR(255) NOT NULL,
       version                   BIGINT       NOT NULL DEFAULT 0,
