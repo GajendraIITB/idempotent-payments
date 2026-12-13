@@ -13,6 +13,9 @@ public class IdempotencyKey {
 
     @Id
     private String key;
+
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(length = 64)
     private String requestHash;
 
     @Enumerated(EnumType.STRING)

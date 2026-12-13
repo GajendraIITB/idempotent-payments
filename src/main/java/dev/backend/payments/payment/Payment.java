@@ -1,6 +1,8 @@
 package dev.backend.payments.payment;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -13,6 +15,9 @@ public class Payment {
     private String idempotencyKey;
     private String stripePaymentIntentId;
     private long amount;
+
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(length = 3)
     private String currency;
 
     @Enumerated(EnumType.STRING)
