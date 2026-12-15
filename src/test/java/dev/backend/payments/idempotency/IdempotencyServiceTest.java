@@ -5,7 +5,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import dev.backend.payments.TestcontainersConfiguration;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -108,5 +115,33 @@ public class IdempotencyServiceTest {
         // JSONB normalizes whitespace/key order, so check content rather than exact text
         assertTrue(savedBody.contains("\"id\"") && savedBody.contains("\"p1\""));
         assertTrue(savedBody.contains("\"status\"") && savedBody.contains("\"PROCESSING\""));
+    }
+
+    @Test
+    void concurrentClaimsHaveExactlyOneWinner() throws InterruptedException {
+        String key = UUID.randomUUID().toString();
+        String body = "{\"amount\":50000,\"currency\":\"inr\",\"customerRef\":\"cust-1\"}";
+        int threads = 100;
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        CountDownLatch startGate = new CountDownLatch(1);
+        List<ClaimOutcome> outcomeList = Collections.synchronizedList(new ArrayList<>());
+
+        for (int i = 0; i < threads; i++) {
+            pool.submit(() -> {
+                startGate.await();
+                outcomeList.add(service.claim(key, body));
+                return null;
+            });
+        }
+
+        startGate.countDown();                                  // open the gate: all 100 fire
+        pool.shutdown();                                        // no new tasks; let the running ones finish
+        pool.awaitTermination(30, TimeUnit.SECONDS);    // block until all are done (max 30s)
+
+        assertEquals(threads, outcomeList.size());
+        long claimed = outcomeList.stream().filter(o -> o == ClaimOutcome.CLAIMED).count();
+        assertEquals(1, claimed);
+        long inProgress = outcomeList.stream().filter(o -> o == ClaimOutcome.IN_PROGRESS).count();
+        assertEquals(threads - 1, inProgress);
     }
 }
