@@ -1,10 +1,11 @@
 package dev.backend.payments;
 
+import dev.backend.payments.gateway.FakeGatewayConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, FakeGatewayConfig.class})
 @SpringBootTest
 class IdempotentPaymentsApplicationTests {
 
