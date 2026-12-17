@@ -11,6 +11,6 @@ public class FakePaymentGateway implements PaymentGateway {
     @Override
     public GatewayResult createPayment(String key, long amount, String currency) {
         callCount++;
-        return new GatewayResult("pi_fake_" + key, PaymentStatus.PROCESSING);
+        return new GatewayResult("order_fake_" + key, PaymentStatus.PROCESSING);
     }
 }

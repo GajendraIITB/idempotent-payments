@@ -13,7 +13,7 @@ public class Payment {
     @Id
     private UUID id;
     private String idempotencyKey;
-    private String stripePaymentIntentId;
+    private String gatewayOrderId;
     private long amount;
 
     @JdbcTypeCode(SqlTypes.CHAR)
@@ -56,7 +56,7 @@ public class Payment {
 
     public String getIdempotencyKey() { return idempotencyKey; }
 
-    public String getStripePaymentIntentId() { return stripePaymentIntentId; }
+    public String getGatewayOrderId() { return gatewayOrderId; }
 
     public long getAmount() { return amount; }
 
@@ -73,12 +73,12 @@ public class Payment {
     public Instant getUpdatedAt() { return updatedAt; }
 
 
-    public void attachStripePaymentIntentId(String stripePaymentIntentId) {
-        if (this.stripePaymentIntentId != null) {
-            throw new IllegalStateException("Payment " + id + " is already linked to Stripe PaymentIntent " + this.stripePaymentIntentId);
+    public void attachGatewayOrderId(String gatewayOrderId) {
+        if (this.gatewayOrderId != null) {
+            throw new IllegalStateException("Payment " + id + " is already linked to gateway order " + this.gatewayOrderId);
         }
 
-        this.stripePaymentIntentId = stripePaymentIntentId;
+        this.gatewayOrderId = gatewayOrderId;
         this.updatedAt = Instant.now();
     }
 }

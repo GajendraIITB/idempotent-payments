@@ -39,7 +39,7 @@ public class PaymentService {
                 payment = repository.save(payment);
                 // charge
                 GatewayResult result = gateway.createPayment(idempotencyKey, request.amount(), request.currency());
-                payment.attachStripePaymentIntentId(result.paymentIntentId());
+                payment.attachGatewayOrderId(result.orderId());
                 payment.transitionTo(PaymentStatus.PROCESSING);
                 if (result.status() != PaymentStatus.PROCESSING) {
                     payment.transitionTo(result.status());
@@ -51,7 +51,7 @@ public class PaymentService {
                         payment.getStatus().name(),
                         payment.getAmount(),
                         payment.getCurrency(),
-                        payment.getStripePaymentIntentId()
+                        payment.getGatewayOrderId()
                 );
 
                 String json = objectMapper.writeValueAsString(paymentResponse); // obj -> jsontext

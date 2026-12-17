@@ -23,7 +23,6 @@ public class IdempotencyKey {
 
     private Integer responseCode;
 
-    @JdbcTypeCode(SqlTypes.JSON)
     private String responseBody;
 
     private Instant createdAt;
