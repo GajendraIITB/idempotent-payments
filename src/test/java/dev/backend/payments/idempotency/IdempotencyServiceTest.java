@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import dev.backend.payments.TestcontainersConfiguration;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Import({TestcontainersConfiguration.class, FakeGatewayConfig.class})
 @SpringBootTest
+@ActiveProfiles("test")
 public class IdempotencyServiceTest {
     @Autowired
     IdempotencyService service;
