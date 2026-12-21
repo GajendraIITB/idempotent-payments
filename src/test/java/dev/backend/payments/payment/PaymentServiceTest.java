@@ -11,7 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -39,5 +39,27 @@ public class PaymentServiceTest {
 
         assertEquals(first.body(), second.body());
         assertEquals(1, fakePaymentGateway.getCallCount() - before);
+    }
+
+    @Test
+    void gatewayFailureCompletesKeyWith502AndRetryReplays() {
+        String key = UUID.randomUUID().toString();
+        String rawBody = "{\"amount\":50000,\"currency\":\"inr\",\"customerRef\":\"cust-1\"}";
+
+        CreatePaymentRequest request = new CreatePaymentRequest(50000, "inr", "cust-1");
+        int before = fakePaymentGateway.getCallCount();
+        fakePaymentGateway.setShouldFail(true);
+
+        try {
+            PaymentResult createPayment = paymentService.createPayment(key, rawBody, request);
+            PaymentResult secondCreatePayment = paymentService.createPayment(key, rawBody, request);
+
+            assertEquals(502, createPayment.statusCode());
+            assertEquals(502, secondCreatePayment.statusCode());
+            assertEquals(createPayment.body(), secondCreatePayment.body());
+            assertEquals(1, fakePaymentGateway.getCallCount() - before);
+        } finally {
+            fakePaymentGateway.setShouldFail(false);
+        }
     }
 }
