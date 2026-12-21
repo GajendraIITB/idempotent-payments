@@ -66,6 +66,7 @@ class PaymentStateMachineTest {
         Set<String> expectedLegal = Set.of(
                 "CREATED->PROCESSING",
                 "CREATED->CANCELED",
+                "CREATED->FAILED",
                 "PROCESSING->SUCCEEDED",
                 "PROCESSING->FAILED",
                 "PROCESSING->REQUIRES_ACTION",

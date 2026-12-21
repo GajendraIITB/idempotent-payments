@@ -9,7 +9,7 @@ public class PaymentStateMachine {
     static {
         Map<PaymentStatus, Set<PaymentStatus>> table = new EnumMap<>(PaymentStatus.class);
         table.put(PaymentStatus.CREATED,
-                Set.of(PaymentStatus.PROCESSING, PaymentStatus.CANCELED)
+                Set.of(PaymentStatus.PROCESSING, PaymentStatus.CANCELED, PaymentStatus.FAILED)
         );
 
         table.put(PaymentStatus.PROCESSING,
