@@ -5,11 +5,15 @@ import dev.backend.payments.gateway.PaymentGateway;
 import dev.backend.payments.idempotency.ClaimOutcome;
 import dev.backend.payments.idempotency.IdempotencyKey;
 import dev.backend.payments.idempotency.IdempotencyService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class PaymentService {
+    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
+
     private final PaymentGateway gateway;
     private final PaymentRepository repository;
     private final IdempotencyService idempotencyService;
@@ -38,7 +42,18 @@ public class PaymentService {
                 // save
                 payment = repository.save(payment);
                 // charge
-                GatewayResult result = gateway.createPayment(idempotencyKey, request.amount(), request.currency());
+                GatewayResult result;
+                try {
+                    result = gateway.createPayment(idempotencyKey, request.amount(), request.currency());
+                } catch(RuntimeException ex) {
+                    log.error("Gateway call failed for idempotency key {}", idempotencyKey, ex);
+                    payment.transitionTo(PaymentStatus.FAILED);
+                    repository.save(payment);
+
+                    String errorJson = "{\"error\":\"Payment gateway error\",\"paymentId\":\"" + payment.getId() + "\"}";
+                    idempotencyService.complete(idempotencyKey, 502, errorJson);
+                    yield new PaymentResult(502, errorJson);
+                }
                 payment.attachGatewayOrderId(result.orderId());
                 payment.transitionTo(PaymentStatus.PROCESSING);
                 if (result.status() != PaymentStatus.PROCESSING) {
