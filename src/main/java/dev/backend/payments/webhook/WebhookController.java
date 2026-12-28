@@ -1,5 +1,7 @@
 package dev.backend.payments.webhook;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class WebhookController {
+    private static final Logger log = LoggerFactory.getLogger(WebhookController.class);
     private final WebhookSignatureVerifier verifier;
     private final WebhookService webhookService;
 
@@ -29,11 +32,16 @@ public class WebhookController {
             @RequestBody String rawBody
     ) {
 
+        log.info("Webhook received (event id: {})", eventId);
+
         if(!verifier.isValid(rawBody, signature)) {
+            log.warn("Webhook rejected: invalid or missing signature");
             return ResponseEntity.status(401).build();      // forged or unsigned → reject
         }
 
+        log.warn("Webhook rejected: missing event id");
         if (eventId == null || eventId.isBlank()) {
+            log.warn("Webhook rejected: missing event id");
             return ResponseEntity.badRequest().build();     // can't dedupe without an ID
         }
 
